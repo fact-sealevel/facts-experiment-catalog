@@ -1,0 +1,502 @@
+services:
+   fair2-climate:
+      image: ghcr.io/fact-sealevel/fair2-climate:0.1.0
+      command:
+      - --pipeline-id=abc123
+      - --nsamps=1000
+      - --scenario=ssp245
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --reference-year=1750
+      - --cyear-start=1850
+      - --cyear-end=1900
+      - --smooth-win=19
+      - --seed=1234
+      - --rcmip-concentration-file=/mnt/module_specific_in/rcmip/rcmip-concentrations-annual-means-v5-1-0.csv
+      - --rcmip-emissions-file=/mnt/module_specific_in/rcmip/rcmip-emissions-annual-means-v5-1-0.csv
+      - --rcmip-forcing-file=/mnt/module_specific_in/rcmip/rcmip-radiative-forcing-annual-means-v5-1-0.csv
+      - --calibration-file=/mnt/module_specific_in/parameters/calibrated_constrained_parameters.csv
+      - --species-config-file=/mnt/module_specific_in/parameters/species_configs_properties_calibration1.2.0.csv
+      - --volcanic-erf=/mnt/module_specific_in/parameters/volcanic_ERF_1750-2101_timebounds.csv
+      - --solar-erf=/mnt/module_specific_in/parameters/solar_erf_timebounds.csv
+      - --output-climate-file=/mnt/out/fair2-climate/climate.nc
+      - --output-gsat-file=/mnt/out/fair2-climate/gsat.nc
+      - --output-oceantemp-file=/mnt/out/fair2-climate/ocean_temp.nc
+      - --output-ohc-file=/mnt/out/fair2-climate/ohc.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/fair2-climate:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+   cvae2-gis:
+      image: ghcr.io/john-connor-117/cvae2-landice:0.1.0
+      command:
+      - gis
+      - --pipeline-id=abc123
+      - --scenario=ssp245
+      - --baseyear=2015
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --location-file=/mnt/shared_in/location.lst
+      - --fprint-gis-file=/mnt/shared_in/FPRINT/fprint_gis.nc
+      - --seed=1234
+      - --chunksize=50
+      - --model-dir=/mnt/module_specific_in/models/
+      - --climate-data-file=/mnt/out/fair2-climate/climate.nc
+      - --output-gslr-file=/mnt/out/cvae2-gis/output-gslr-gis.nc
+      - --output-lslr-file=/mnt/out/cvae2-gis/output-lslr-gis.nc
+      - --output-basin-dir=/mnt/out/cvae2-gis
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/cvae2:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         fair2-climate:
+            condition: service_completed_successfully
+   cvae2-ais:
+      image: ghcr.io/john-connor-117/cvae2-landice:0.1.0
+      command:
+      - ais
+      - --pipeline-id=abc123
+      - --scenario=ssp245
+      - --baseyear=2015
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --location-file=/mnt/shared_in/location.lst
+      - --fprint-wais-file=/mnt/shared_in/FPRINT/fprint_wais.nc
+      - --fprint-eais-file=/mnt/shared_in/FPRINT/fprint_eais.nc
+      - --seed=1234
+      - --chunksize=50
+      - --model-dir=/mnt/module_specific_in/models/
+      - --climate-data-file=/mnt/out/fair2-climate/climate.nc
+      - --output-gslr-file=/mnt/out/cvae2-ais/output-gslr-ais.nc
+      - --output-lslr-file=/mnt/out/cvae2-ais/output-lslr-ais.nc
+      - --output-gslr-wais-file=/mnt/out/cvae2-ais/output-gslr-wais.nc
+      - --output-gslr-eais-file=/mnt/out/cvae2-ais/output-gslr-eais.nc
+      - --output-gslr-pen-file=/mnt/out/cvae2-ais/output-gslr-pen.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/cvae2:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         fair2-climate:
+            condition: service_completed_successfully
+   cvae2-glaciers:
+      image: ghcr.io/john-connor-117/cvae2-landice:0.1.0
+      command:
+      - glaciers
+      - --pipeline-id=abc123
+      - --scenario=ssp245
+      - --baseyear=2015
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --location-file=/mnt/shared_in/location.lst
+      - --fprint-glacier-dir=/mnt/shared_in/FPRINT
+      - --fprint-map-file=/mnt/shared_in/fingerprint_region_map.csv
+      - --seed=1234
+      - --chunksize=50
+      - --model-dir=/mnt/module_specific_in/models/
+      - --climate-data-file=/mnt/out/fair2-climate/climate.nc
+      - --output-gslr-file=/mnt/out/cvae2-glaciers/output-gslr-glaciers.nc
+      - --output-lslr-file=/mnt/out/cvae2-glaciers/output-lslr-glaciers.nc
+      - --output-glacier-dir=/mnt/out/cvae2-glaciers
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/cvae2:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         fair2-climate:
+            condition: service_completed_successfully
+   lin26-ais:
+      image: ghcr.io/perhapscalive/lin26-ais:0.1.0
+      command:
+      - --scenario=ssp245
+      - --nsamps=1000
+      - --baseyear=2015
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --scheme=posterior
+      - --seed=42
+      - --climate-data-file=/mnt/out/fair2-climate/gsat.nc
+      - --mean-model-file=/mnt/module_specific_in/models/mean_model.json
+      - --lower-model-file=/mnt/module_specific_in/models/lower_model.json
+      - --upper-model-file=/mnt/module_specific_in/models/upper_model.json
+      - --posterior-samples-file=/mnt/module_specific_in/posterior/posterior_samples.csv
+      - --posterior-weights-file=/mnt/module_specific_in/posterior/posterior_weights.npy
+      - --output-ais-gslr-file=/mnt/out/lin26-ais/ais-gslr.nc
+      - --output-diagnostics-file=/mnt/out/lin26-ais/ais-diagnostics.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/lin26-ais:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         fair2-climate:
+            condition: service_completed_successfully
+   ismip7-gris-multilevel:
+      image: ghcr.io/dhruvakathuria/ismip7-gris-multilevel:0.2.0
+      command:
+      - --pipeline-id=abc123
+      - --scenario=ssp245
+      - --nsamps=1000
+      - --baseyear=2015
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --seed=1234
+      - --refyear-start=1850
+      - --refyear-end=1900
+      - --calibration=uncalibrated
+      - --climate-data-file=/mnt/out/fair2-climate/climate.nc
+      - --output-gslr-file=/mnt/out/ismip7-gris-multilevel/gslr.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         fair2-climate:
+            condition: service_completed_successfully
+   ebm3-sterodynamics:
+      image: ghcr.io/fact-sealevel/ebm3-sterodynamics:0.1.2
+      command:
+      - --scenario=ssp245
+      - --nsamps=1000
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --baseyear=2015
+      - --location-file=/mnt/shared_in/location.lst
+      - --pipeline-id=abc123
+      - --seed=1234
+      - --climate-data-file=/mnt/out/fair2-climate/climate.nc
+      - --rfmip=/mnt/module_specific_in/ebm3_project_data/rfmip-radiative-forcing-annual-means-v4-0-0.csv
+      - --oceandynamics-params-file=/mnt/module_specific_in/ebm3_project_data/4xCO2_cummins_ebm3_cmip6.csv
+      - --zosdir=/mnt/module_specific_in/cmip6/zos/
+      - --thermal-expansion-params-file=/mnt/module_specific_in/ebm3_project_data/calibrated_constrained_parameters.csv
+      - --coef-file=/mnt/module_specific_in/ebm3_project_data/scmpy3LM_RCMIP_CMIP6calpm_n18_expcoefs.nc
+      - --output-gslr-file=/mnt/out/ebm3-sterodynamics/gslr.nc
+      - --output-lslr-file=/mnt/out/ebm3-sterodynamics/lslr.nc
+      - --output-lslr-quantile-file=/mnt/out/ebm3-sterodynamics/lslr_quantiles.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/ebm3-sterodynamics:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         fair2-climate:
+            condition: service_completed_successfully
+   caron18-gia:
+      image: ghcr.io/fact-sealevel/caron18-gia:0.1.0
+      command:
+      - --pipeline-id=abc123
+      - --nsamps=1000
+      - --baseyear=2015
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --location-file=/mnt/shared_in/location.lst
+      - --chunksize=1000
+      - --rng-seed=1234
+      - --gia-stats-input-file=/mnt/module_specific_in/GIA_stats.nc
+      - --output-lslr-file=/mnt/out/caron18-gia/lslr.nc
+      - --output-quantiles-file=/mnt/out/caron18-gia/quantiles.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/caron18-gia:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+   oelsmann24-verticallandmotion:
+      image: ghcr.io/fact-sealevel/oelsmann24-verticallandmotion:0.1.0
+      command:
+      - --pipeline-id=abc123
+      - --nsamps=1000
+      - --baseyear=2015
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --location-file=/mnt/shared_in/location.lst
+      - --chunk-size=50
+      - --seed=1234
+      - --input-vlm-reconstruction-file=/mnt/module_specific_in/VLM_reconstruction.nc
+      - --input-gps-vlm-file=/mnt/module_specific_in/NGL14_CMR_corrected.nc
+      - --input-gia-vlm-file=/mnt/module_specific_in/GIA_stats.nc
+      - --input-dist2coast-file=/mnt/module_specific_in/dist2coast_1deg_v2.grd
+      - --input-example-file=/mnt/module_specific_in/ssp585.2150.fair2.emuGLA.emulandice2.glaciers_quantiles.nc
+      - --output-lslr-file=/mnt/out/oelsmann24-verticallandmotion/lslr.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/oelsmann24-verticallandmotion:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+   facts-total-all-modules-global:
+      image: ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1
+      command:
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --item=/mnt/total_out/cvae2-gis/output-gslr-gis.nc
+      - --item=/mnt/total_out/cvae2-ais/output-gslr-ais.nc
+      - --item=/mnt/total_out/cvae2-glaciers/output-gslr-glaciers.nc
+      - --item=/mnt/total_out/lin26-ais/ais-gslr.nc
+      - --item=/mnt/total_out/ismip7-gris-multilevel/gslr.nc
+      - --item=/mnt/total_out/ebm3-sterodynamics/gslr.nc
+      - --output-path=/mnt/total_out/facts-total/all-modules_global_total.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/total_out
+      restart: 'no'
+      depends_on:
+         cvae2-gis:
+            condition: service_completed_successfully
+         cvae2-ais:
+            condition: service_completed_successfully
+         cvae2-glaciers:
+            condition: service_completed_successfully
+         lin26-ais:
+            condition: service_completed_successfully
+         ismip7-gris-multilevel:
+            condition: service_completed_successfully
+         ebm3-sterodynamics:
+            condition: service_completed_successfully
+         caron18-gia:
+            condition: service_completed_successfully
+         oelsmann24-verticallandmotion:
+            condition: service_completed_successfully
+   facts-total-all-modules-local:
+      image: ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1
+      command:
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --item=/mnt/total_out/cvae2-gis/output-lslr-gis.nc
+      - --item=/mnt/total_out/cvae2-ais/output-lslr-ais.nc
+      - --item=/mnt/total_out/cvae2-glaciers/output-lslr-glaciers.nc
+      - --item=/mnt/total_out/ebm3-sterodynamics/lslr.nc
+      - --item=/mnt/total_out/caron18-gia/lslr.nc
+      - --item=/mnt/total_out/oelsmann24-verticallandmotion/lslr.nc
+      - --output-path=/mnt/total_out/facts-total/all-modules_local_total.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/total_out
+      restart: 'no'
+      depends_on:
+         cvae2-gis:
+            condition: service_completed_successfully
+         cvae2-ais:
+            condition: service_completed_successfully
+         cvae2-glaciers:
+            condition: service_completed_successfully
+         lin26-ais:
+            condition: service_completed_successfully
+         ismip7-gris-multilevel:
+            condition: service_completed_successfully
+         ebm3-sterodynamics:
+            condition: service_completed_successfully
+         caron18-gia:
+            condition: service_completed_successfully
+         oelsmann24-verticallandmotion:
+            condition: service_completed_successfully
+   facts-total-wf1-global:
+      image: ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1
+      command:
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --item=/mnt/total_out/lin26-ais/ais-gslr.nc
+      - --item=/mnt/total_out/ismip7-gris-multilevel/gslr.nc
+      - --item=/mnt/total_out/ebm3-sterodynamics/gslr.nc
+      - --item=/mnt/total_out/cvae2-glaciers/output-gslr-glaciers.nc
+      - --output-path=/mnt/total_out/facts-total/wf1_global_total.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/total_out
+      restart: 'no'
+      depends_on:
+         lin26-ais:
+            condition: service_completed_successfully
+         ismip7-gris-multilevel:
+            condition: service_completed_successfully
+         ebm3-sterodynamics:
+            condition: service_completed_successfully
+         cvae2-glaciers:
+            condition: service_completed_successfully
+   facts-total-wf1-local:
+      image: ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1
+      command:
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --item=/mnt/total_out/ebm3-sterodynamics/lslr.nc
+      - --item=/mnt/total_out/cvae2-glaciers/output-lslr-glaciers.nc
+      - --output-path=/mnt/total_out/facts-total/wf1_local_total.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/total_out
+      restart: 'no'
+      depends_on:
+         lin26-ais:
+            condition: service_completed_successfully
+         ismip7-gris-multilevel:
+            condition: service_completed_successfully
+         ebm3-sterodynamics:
+            condition: service_completed_successfully
+         cvae2-glaciers:
+            condition: service_completed_successfully
+   facts-total-wf2-global:
+      image: ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1
+      command:
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --item=/mnt/total_out/cvae2-ais/output-gslr-ais.nc
+      - --item=/mnt/total_out/cvae2-gis/output-gslr-gis.nc
+      - --item=/mnt/total_out/ebm3-sterodynamics/gslr.nc
+      - --item=/mnt/total_out/cvae2-glaciers/output-gslr-glaciers.nc
+      - --output-path=/mnt/total_out/facts-total/wf2_global_total.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/total_out
+      restart: 'no'
+      depends_on:
+         cvae2-ais:
+            condition: service_completed_successfully
+         cvae2-gis:
+            condition: service_completed_successfully
+         ebm3-sterodynamics:
+            condition: service_completed_successfully
+         cvae2-glaciers:
+            condition: service_completed_successfully
+   facts-total-wf2-local:
+      image: ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1
+      command:
+      - --pyear-start=2020
+      - --pyear-end=2100
+      - --pyear-step=10
+      - --item=/mnt/total_out/cvae2-ais/output-lslr-ais.nc
+      - --item=/mnt/total_out/cvae2-gis/output-lslr-gis.nc
+      - --item=/mnt/total_out/ebm3-sterodynamics/lslr.nc
+      - --item=/mnt/total_out/cvae2-glaciers/output-lslr-glaciers.nc
+      - --output-path=/mnt/total_out/facts-total/wf2_local_total.nc
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/total_out
+      restart: 'no'
+      depends_on:
+         cvae2-ais:
+            condition: service_completed_successfully
+         cvae2-gis:
+            condition: service_completed_successfully
+         ebm3-sterodynamics:
+            condition: service_completed_successfully
+         cvae2-glaciers:
+            condition: service_completed_successfully
+   extremesealevel2-afs-all-modules:
+      image: ghcr.io/fact-sealevel/extremesealevel2-afs:0.1.0
+      command:
+      - --pipeline-id=abc123
+      - --nsamps=1000
+      - --resample-freq=D_max
+      - --deseasonalize=True
+      - --detrend=True
+      - --match-lim=10.0
+      - --gpd-pot-threshold=99.0
+      - --decluster-window=3
+      - --decluster-method=rolling_max
+      - --reffreq-data=custom
+      - --target-AFs=20
+      - --target-freqs=1.0
+      - --below-threshold=mhhw
+      - --quantile-min=0.5
+      - --quantile-max=0.99
+      - --quantile-step=0.01
+      - --target-years=2050,2100
+      - --esl-data=gesla3
+      - --total-localsl-file=/mnt/out/facts-total/all-modules_local_total.nc
+      - --reffreq-data-file=/mnt/module_specific_in/extremesealevel2_AFs_fulldata/refFreqs/flopros_estimates_at_coastrp_locations.nc
+      - --esl-data-path=/mnt/module_specific_in/extremesealevel2_AFs_fulldata/esl_data/gesla3_data/
+      - --output-fname=/mnt/out/extremesealevel2-afs-all-modules/project_ESL_output.nc
+      - --esl-fit-statistics-file=/mnt/out/extremesealevel2-afs-all-modules/esl_fit_statistics_ds.nc
+      - --output-dir=/mnt/out/extremesealevel2-afs-all-modules
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/extremesealevel2-afs:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         facts-total-all-modules-local:
+            condition: service_completed_successfully
+   extremesealevel2-afs-wf1:
+      image: ghcr.io/fact-sealevel/extremesealevel2-afs:0.1.0
+      command:
+      - --pipeline-id=abc123
+      - --nsamps=1000
+      - --resample-freq=D_max
+      - --deseasonalize=True
+      - --detrend=True
+      - --match-lim=10.0
+      - --gpd-pot-threshold=99.0
+      - --decluster-window=3
+      - --decluster-method=rolling_max
+      - --reffreq-data=custom
+      - --target-AFs=20
+      - --target-freqs=1.0
+      - --below-threshold=mhhw
+      - --quantile-min=0.5
+      - --quantile-max=0.99
+      - --quantile-step=0.01
+      - --target-years=2050,2100
+      - --esl-data=gesla3
+      - --total-localsl-file=/mnt/out/facts-total/wf1_local_total.nc
+      - --reffreq-data-file=/mnt/module_specific_in/extremesealevel2_AFs_fulldata/refFreqs/flopros_estimates_at_coastrp_locations.nc
+      - --esl-data-path=/mnt/module_specific_in/extremesealevel2_AFs_fulldata/esl_data/gesla3_data/
+      - --output-fname=/mnt/out/extremesealevel2-afs-wf1/project_ESL_output.nc
+      - --esl-fit-statistics-file=/mnt/out/extremesealevel2-afs-wf1/esl_fit_statistics_ds.nc
+      - --output-dir=/mnt/out/extremesealevel2-afs-wf1
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/extremesealevel2-afs:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         facts-total-wf1-local:
+            condition: service_completed_successfully
+   extremesealevel2-afs-wf2:
+      image: ghcr.io/fact-sealevel/extremesealevel2-afs:0.1.0
+      command:
+      - --pipeline-id=abc123
+      - --nsamps=1000
+      - --resample-freq=D_max
+      - --deseasonalize=True
+      - --detrend=True
+      - --match-lim=10.0
+      - --gpd-pot-threshold=99.0
+      - --decluster-window=3
+      - --decluster-method=rolling_max
+      - --reffreq-data=custom
+      - --target-AFs=20
+      - --target-freqs=1.0
+      - --below-threshold=mhhw
+      - --quantile-min=0.5
+      - --quantile-max=0.99
+      - --quantile-step=0.01
+      - --target-years=2050,2100
+      - --esl-data=gesla3
+      - --total-localsl-file=/mnt/out/facts-total/wf2_local_total.nc
+      - --reffreq-data-file=/mnt/module_specific_in/extremesealevel2_AFs_fulldata/refFreqs/flopros_estimates_at_coastrp_locations.nc
+      - --esl-data-path=/mnt/module_specific_in/extremesealevel2_AFs_fulldata/esl_data/gesla3_data/
+      - --output-fname=/mnt/out/extremesealevel2-afs-wf2/project_ESL_output.nc
+      - --esl-fit-statistics-file=/mnt/out/extremesealevel2-afs-wf2/esl_fit_statistics_ds.nc
+      - --output-dir=/mnt/out/extremesealevel2-afs-wf2
+      volumes:
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/module_specific_input_data/extremesealevel2-afs:/mnt/module_specific_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/data/shared_input_data:/mnt/shared_in
+      - /Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose:/mnt/out
+      restart: 'no'
+      depends_on:
+         facts-total-wf2-local:
+            condition: service_completed_successfully

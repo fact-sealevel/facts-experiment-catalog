@@ -1,0 +1,1001 @@
+
+### Experiment configuration YAML file ###
+# This is the main configuration file that describes the specified FACTS experiment.
+# It is generated with prepopulated keys based on the modules you specified in `setup-new-experiment`.
+# The values included here are default values specified in this module's entry in the FACTS module registry (https://github.com/fact-sealevel/facts-module-registry).
+
+# **About this file:**
+# This file has three sections:
+# - The first section includes experiment-level information such as top-level parameter values, the modules and workflows included in the experiment, and paths to input and output data. 
+# - The second section includes values for module-specific options for each module included in the experiment. 
+# - The third section contains the module schema for each module included in the experiment. This is extracted from the module registry entry for a module using the state of the module registry at the time the experiment was created.
+
+# **How to use this file:**
+# 1. Fill in the desired values for the top-level parameters of the experiment.
+# 2. Specify the location of the input data to be used in this experiment.
+# 3. Specify the location file to be used in this experiment.
+# 4. Review the module-level inputs, options, and outputs to ensure they are correct.
+
+# **IMPORTANT**
+# This file does not 'run' a FACTS experiment, it merely specifies an experiment. Once you have completed filling out this file, run:
+# `uv run generate-compose <experiment_directorY> to generate a Docker Compose file that corresponds to this experiment.
+# Then, run `docker compose -f <compose_file> up` to run the experiment.
+
+# About this experiment:
+# Date created: 2026-12-30 17:20:37.982520
+# See README.md in this directory for the command that created this experiment.
+
+experiment_name:
+        "v2_experiments/testing_new_modules"
+
+projection_scale:
+        local
+
+##----- Top-level params -----##
+pipeline-id:
+        # Pipeline ID
+        abc123
+nsamps:
+        # Number of samples
+        1000
+scenario:
+        # Emissions scenario name
+        ssp245
+pyear_start:
+        # Projection year start
+        2020
+pyear_end:
+        # Projection year end
+        2100
+baseyear:
+        # Base year to which projections are referenced (>= 2015)
+        2015
+pyear_step:
+        # Step between projection years
+        10
+location-file:
+        # File containing name, id, lat, and lon of points for localization
+        location.lst
+
+##----- Modules included in experiment -----##
+climate_module:
+        fair2-climate
+sealevel_modules:
+        - cvae2-gis
+        - cvae2-ais
+        - cvae2-glaciers
+        - lin26-ais
+        - ismip7-gris-multilevel
+        - ebm3-sterodynamics
+        - caron18-gia
+        - oelsmann24-verticallandmotion
+framework_modules:
+        - facts-total
+esl_modules:
+        - extremesealevel2-afs
+
+##----- Workflows (facts-total) -----##
+workflows:
+  all-modules: "cvae2-gis, cvae2-ais, cvae2-glaciers, lin26-ais, ismip7-gris-multilevel, ebm3-sterodynamics, caron18-gia, oelsmann24-verticallandmotion"
+  wf1: "lin26-ais,ismip7-gris-multilevel,ebm3-sterodynamics,cvae2-glaciers"
+  wf2: "cvae2-ais,cvae2-gis,ebm3-sterodynamics,cvae2-glaciers"
+
+##----- Inputs -----##
+module-specific-input-data:
+        # Module-specific input data
+        "./data/module_specific_input_data"
+shared-input-data:
+        # Shared input data
+        "./data/shared_input_data"
+experiment-specific-input-data:
+        # Experiment-specific input data (eg. alternative FAIR data)
+        []
+
+##----- Outputs -----##
+# Where each run command writes this experiment's outputs. generate-compose uses
+# compose-output-data-location and generate-apptainer uses apptainer-output-data-location,
+# exactly as written. They default to the output-compose and output-apptainer
+# subdirectories of the experiment directory; change them to write outputs elsewhere.
+compose-output-data-location:
+        # Output path for generate-compose
+        "/Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-compose"
+apptainer-output-data-location:
+        # Output path for generate-apptainer
+        "/Users/emmamarshall/Desktop/facts_work/facts_v2/facts2-workspace/v2_experiments/testing_new_modules/output-apptainer"
+
+
+##--------------------------------------------------------##
+##--------------------------------------------------------##
+##----- Module-specific inputs, options, and outputs -----##
+fair2-climate:
+  inputs:
+    rcmip-concentration-file:
+      # Path to RCMIP concentrations file
+      "rcmip/rcmip-concentrations-annual-means-v5-1-0.csv"  # filename from module defaults
+    rcmip-emissions-file:
+      # Path to RCMIP emissions file
+      "rcmip/rcmip-emissions-annual-means-v5-1-0.csv"  # filename from module defaults
+    rcmip-forcing-file:
+      # Path to RCMIP radiative forcing file
+      "rcmip/rcmip-radiative-forcing-annual-means-v5-1-0.csv"  # filename from module defaults
+    calibration-file:
+      # Path to calibrated constrained parameters file
+      "parameters/calibrated_constrained_parameters.csv"  # filename from module defaults
+    species-config-file:
+      # Path to species configuration properties file
+      "parameters/species_configs_properties_calibration1.2.0.csv"  # filename from module defaults
+    volcanic-erf:
+      # Path to volcanic ERF timebounds file
+      "parameters/volcanic_ERF_1750-2101_timebounds.csv"  # filename from module defaults
+    solar-erf:
+      # Path to solar ERF timebounds file
+      "parameters/solar_erf_timebounds.csv"  # filename from module defaults
+  options:
+    # Options inherited from top-level metadata: pipeline-id, nsamps, scenario, pyear-start, pyear-end
+    reference-year:
+      # Reference year for RCMIP data
+      1750  # user specified value
+    cyear-start:
+      # Start year of temporal range for centering
+      1850  # user specified value
+    cyear-end:
+      # End year of temporal range for centering
+      1900  # user specified value
+    smooth-win:
+      # Number of years to use as a smoothing window
+      19  # user specified value
+    seed:
+      # Seed for the random number generator.
+      1234  # user specified value
+  image: "ghcr.io/fact-sealevel/fair2-climate:0.1.0"
+  outputs:
+    output-climate-file:
+      value: "fair2-climate/climate.nc"
+      output_type: global
+    output-gsat-file:
+      value: "fair2-climate/gsat.nc"
+      output_type: global
+    output-oceantemp-file:
+      value: "fair2-climate/ocean_temp.nc"
+      output_type: global
+    output-ohc-file:
+      value: "fair2-climate/ohc.nc"
+      output_type: global
+cvae2-gis:
+  inputs:
+    model-dir:
+      # Directory of converted models: <ICE>/cvae3_<region>_2100_<variant>.{safetensors,json}
+      models  # user specified value
+    climate-data-file:
+      # fair2-climate climate.nc (surface temperature and two deep-ocean layers)
+      "fair2-climate/climate.nc"  # user specified value
+  options:
+    # Options inherited from top-level metadata: pipeline-id, scenario, baseyear, pyear-start, pyear-end, pyear-step, location-file
+    variant:
+      # Empty = the authors' defaults: AIS and GIS 3layer_cal (T1+T2+T3), GLA t1only_cal (GSAT only)
+    seed:
+      # Random seed; use the same value for cvae2-ais, cvae2-gis and cvae2-glaciers
+      1234  # user specified value
+    chunksize:
+      # Accepted for FACTS compatibility; unused
+      50  # user specified value
+  image: "ghcr.io/john-connor-117/cvae2-landice:0.1.0"
+  outputs:
+    output-gslr-file:
+      value: "cvae2-gis/output-gslr-gis.nc"
+      output_type: global
+    output-lslr-file:
+      value: "cvae2-gis/output-lslr-gis.nc"
+      output_type: local
+    output-basin-dir:
+      value: cvae2-gis
+  fingerprint_params:
+    fprint-gis-file:
+      # Greenland fingerprint
+      "FPRINT/fprint_gis.nc"  # filename from module defaults
+cvae2-ais:
+  inputs:
+    model-dir:
+      # Directory of converted models: <ICE>/cvae3_<region>_2100_<variant>.{safetensors,json}
+      models  # user specified value
+    climate-data-file:
+      # fair2-climate climate.nc (surface temperature and two deep-ocean layers)
+      "fair2-climate/climate.nc"  # user specified value
+  options:
+    # Options inherited from top-level metadata: pipeline-id, scenario, baseyear, pyear-start, pyear-end, pyear-step, location-file
+    variant:
+      # Empty = the authors' defaults: AIS and GIS 3layer_cal (T1+T2+T3), GLA t1only_cal (GSAT only)
+    seed:
+      # Random seed; use the same value for cvae2-ais, cvae2-gis and cvae2-glaciers
+      1234  # user specified value
+    chunksize:
+      # Accepted for FACTS compatibility; unused
+      50  # user specified value
+  image: "ghcr.io/john-connor-117/cvae2-landice:0.1.0"
+  outputs:
+    output-gslr-file:
+      value: "cvae2-ais/output-gslr-ais.nc"
+      output_type: global
+    output-lslr-file:
+      value: "cvae2-ais/output-lslr-ais.nc"
+      output_type: local
+    output-gslr-wais-file:
+      value: "cvae2-ais/output-gslr-wais.nc"
+      output_type: global
+    output-gslr-eais-file:
+      value: "cvae2-ais/output-gslr-eais.nc"
+      output_type: global
+    output-gslr-pen-file:
+      value: "cvae2-ais/output-gslr-pen.nc"
+      output_type: global
+  fingerprint_params:
+    fprint-wais-file:
+      # WAIS fingerprint (also used for the Peninsula)
+      "FPRINT/fprint_wais.nc"  # filename from module defaults
+    fprint-eais-file:
+      # EAIS fingerprint
+      "FPRINT/fprint_eais.nc"  # filename from module defaults
+cvae2-glaciers:
+  inputs:
+    model-dir:
+      # Directory of converted models: <ICE>/cvae3_<region>_2100_<variant>.{safetensors,json}
+      models  # user specified value
+    climate-data-file:
+      # fair2-climate climate.nc (surface temperature and two deep-ocean layers)
+      "fair2-climate/climate.nc"  # user specified value
+  options:
+    # Options inherited from top-level metadata: pipeline-id, scenario, baseyear, pyear-start, pyear-end, pyear-step, location-file
+    variant:
+      # Empty = the authors' defaults: AIS and GIS 3layer_cal (T1+T2+T3), GLA t1only_cal (GSAT only)
+    seed:
+      # Random seed; use the same value for cvae2-ais, cvae2-gis and cvae2-glaciers
+      1234  # user specified value
+    chunksize:
+      # Accepted for FACTS compatibility; unused
+      50  # user specified value
+  image: "ghcr.io/john-connor-117/cvae2-landice:0.1.0"
+  outputs:
+    output-gslr-file:
+      value: "cvae2-glaciers/output-gslr-glaciers.nc"
+      output_type: global
+    output-lslr-file:
+      value: "cvae2-glaciers/output-lslr-glaciers.nc"
+      output_type: local
+    output-glacier-dir:
+      value: cvae2-glaciers
+  fingerprint_params:
+    fprint-glacier-dir:
+      # Directory of glacier fingerprints
+      FPRINT  # user specified value
+    fprint-map-file:
+      # RGI region to fingerprint map
+      fingerprint_region_map.csv  # filename from module defaults
+lin26-ais:
+  inputs:
+    climate-data-file:
+      # FAIR global surface temperature output, gsat.nc.
+      "fair2-climate/gsat.nc"  # user specified value
+    high-end-reference-file:
+      # Required only for high_end: FAIR SSP585 gsat.nc from a documented reference run.
+    mean-model-file:
+      # AISGBM mean emulator.
+      "models/mean_model.json"  # filename from module defaults
+    lower-model-file:
+      # AISGBM lower emulator.
+      "models/lower_model.json"  # filename from module defaults
+    upper-model-file:
+      # AISGBM upper emulator.
+      "models/upper_model.json"  # filename from module defaults
+    posterior-samples-file:
+      # Calibration candidate configurations, also used for the prior.
+      "posterior/posterior_samples.csv"  # filename from module defaults
+    posterior-weights-file:
+      # Posterior probability of each candidate configuration.
+      "posterior/posterior_weights.npy"  # filename from module defaults
+  options:
+    # Options inherited from top-level metadata: scenario, nsamps, baseyear, pyear-start, pyear-end, pyear-step
+    scheme:
+      # Ice-sheet configuration ensemble; high_end needs an SSP585 reference file.
+      posterior  # user specified value
+    seed:
+      # Seed for configuration sampling and emulator-error realization.
+      42  # user specified value
+  image: "ghcr.io/perhapscalive/lin26-ais:0.1.0"
+  outputs:
+    output-ais-gslr-file:
+      value: "lin26-ais/ais-gslr.nc"
+      output_type: global
+    output-diagnostics-file:
+      value: "lin26-ais/ais-diagnostics.nc"
+      output_type: global
+ismip7-gris-multilevel:
+  inputs:
+    climate-data-file:
+      # Climate projections from the climate step (surface_temperature in climate.nc or gsat.nc)
+      "fair2-climate/climate.nc"  # user specified value
+  options:
+    # Options inherited from top-level metadata: pipeline-id, scenario, nsamps, baseyear, pyear-start, pyear-end, pyear-step
+    seed:
+      # Seed for the random number generator (emulated-run assignment and posterior draws).
+      1234  # user specified value
+    refyear-start:
+      # Start year of the period each GSAT sample is re-centred on (emulator is trained on GSAT relative to 1850-1900).
+      1850  # user specified value
+    refyear-end:
+      # End year of the period each GSAT sample is re-centred on.
+      1900  # user specified value
+    calibration:
+      # Emulator version: 'uncalibrated' or 'calibrated' (calibrated not available yet).
+      uncalibrated  # user specified value
+  image: "ghcr.io/dhruvakathuria/ismip7-gris-multilevel:0.2.0"
+  outputs:
+    output-gslr-file:
+      value: "ismip7-gris-multilevel/gslr.nc"
+      output_type: global
+ebm3-sterodynamics:
+  inputs:
+    climate-data-file:
+      # NetCDF4/HDF5 file containing surface air temperature data
+      "fair2-climate/climate.nc"  # user specified value
+    rfmip:
+      # rfmip CSV file
+      "ebm3_project_data/rfmip-radiative-forcing-annual-means-v4-0-0.csv"  # filename from module defaults
+    oceandynamics-params-file:
+      # CMIP6 params csv
+      "ebm3_project_data/4xCO2_cummins_ebm3_cmip6.csv"  # filename from module defaults
+    zosdir:
+      # Path to CMIP6 ZOS directory
+      "cmip6/zos/"  # user specified value
+    thermal-expansion-params-file:
+      # Full path to the calibrated constrains params file
+      "ebm3_project_data/calibrated_constrained_parameters.csv"  # filename from module defaults
+    coef-file:
+      # Full path to expansion coefficient file
+      "ebm3_project_data/scmpy3LM_RCMIP_CMIP6calpm_n18_expcoefs.nc"  # filename from module defaults
+  options:
+    # Options inherited from top-level metadata: scenario, nsamps, pyear-start, pyear-end, pyear-step, baseyear, location-file, pipeline-id
+    seed:
+      # Seed value for random number generator
+      1234  # user specified value
+  image: "ghcr.io/fact-sealevel/ebm3-sterodynamics:0.1.2"
+  outputs:
+    output-gslr-file:
+      value: "ebm3-sterodynamics/gslr.nc"
+      output_type: global
+    output-lslr-file:
+      value: "ebm3-sterodynamics/lslr.nc"
+      output_type: local
+    output-lslr-quantile-file:
+      value: "ebm3-sterodynamics/lslr_quantiles.nc"
+      output_type: local
+caron18-gia:
+  inputs:
+    gia-stats-input-file:
+      # Path to GIA statistics netCDF file
+      GIA_stats.nc  # filename from module defaults
+  options:
+    # Options inherited from top-level metadata: pipeline-id, nsamps, baseyear, pyear-start, pyear-end, pyear-step, location-file
+    chunksize:
+      # Number of locations to process in each chunk
+      1000  # user specified value
+    rng-seed:
+      # Seed for the random number generator.
+      1234  # user specified value
+  image: "ghcr.io/fact-sealevel/caron18-gia:0.1.0"
+  outputs:
+    output-lslr-file:
+      value: "caron18-gia/lslr.nc"
+      output_type: local
+    output-quantiles-file:
+      value: "caron18-gia/quantiles.nc"
+      output_type: local
+oelsmann24-verticallandmotion:
+  inputs:
+    input-vlm-reconstruction-file:
+      # Path to VLM reconstruction data file
+      VLM_reconstruction.nc  # filename from module defaults
+    input-gps-vlm-file:
+      # Path to GPS VLM data file
+      NGL14_CMR_corrected.nc  # filename from module defaults
+    input-gia-vlm-file:
+      # Path to GIA VLM statistics file
+      GIA_stats.nc  # filename from module defaults
+    input-dist2coast-file:
+      # Path to distance-to-coast GRD file
+      dist2coast_1deg_v2.grd  # filename from module defaults
+    input-example-file:
+      # Path to example data file providing spatial structure
+      ssp585.2150.fair2.emuGLA.emulandice2.glaciers_quantiles.nc  # filename from module defaults
+  options:
+    # Options inherited from top-level metadata: pipeline-id, nsamps, baseyear, pyear-start, pyear-end, pyear-step, location-file
+    chunk-size:
+      # Number of locations to process at a time
+      50  # user specified value
+    seed:
+      # Seed for the random number generator.
+      1234  # user specified value
+  image: "ghcr.io/fact-sealevel/oelsmann24-verticallandmotion:0.1.0"
+  outputs:
+    output-lslr-file:
+      value: "oelsmann24-verticallandmotion/lslr.nc"
+      output_type: local
+facts-total:
+  inputs:
+    item:
+      # Add your item here.
+  options:
+    # Options inherited from top-level metadata: pyear-start, pyear-end, pyear-step
+    name:
+      # Add your name here.
+  image: "ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1"
+  outputs:
+    output-path:
+      value: "facts-total/total.nc"
+      output_type: total
+  fingerprint_params:
+    fingerprint-dir:
+      # TO DO ADD HELP TEXT
+extremesealevel2-afs:
+  inputs:
+    total-localsl-file:
+      # NetCDF file containing local sea level projections at the locations of interest
+    reffreq-data-file:
+      # Add your reffreq-data-file here.
+      "extremesealevel2_AFs_fulldata/refFreqs/flopros_estimates_at_coastrp_locations.nc"  # filename from module defaults
+    esl-data-path:
+      # Directory containing requested ESL data.
+      "extremesealevel2_AFs_fulldata/esl_data/gesla3_data"  # user specified value
+  options:
+    # Options inherited from top-level metadata: pipeline-id, nsamps
+    min-years:
+      # Minimum number of years available.
+    resample-freq:
+      # Frequency to resample the raw data to prior to ESL analysis
+      D_max  # user specified value
+    deseasonalize:
+      # Boolean to indicate whehter to remove mean seasonal cycle prior to ESL analysis.
+      True  # user specified value
+    detrend:
+      # Boolean to indicate whether to remove linear trend prior to ESL analysis.
+      True  # user specified value
+    subtract-amean:
+      # Boolean to indicate whetehr to remove annual means prior to ESL analysis
+    match-lim:
+      # Radius around requested locations to find a matching tide gause in GESLA database (km)
+      10.0  # user specified value
+    gpd-pot-threshold:
+      # Precentile for GPD analysis
+      99.0  # user specified value
+    decluster-window:
+      # Maximum number of days that define a cluster for extreme events.
+      3  # user specified value
+    decluster-method:
+      # Method to use for declustering peaks
+      rolling_max  # user specified value
+    reffreq-data:
+      # Which protection level frequencies data to use
+      custom  # user specified value
+    target-AFs:
+      # Comma-delimited list to AFs to project timing for (set to none for no output).
+      20  # user specified value
+    target-freqs:
+      # Comma-delimited list of frequencies to project timing for (set to none for no output)
+      1.0  # user specified value
+    below-threshold:
+      # How to model events below the GPD threshold (default= log linear extrapolation to mhhw).
+      mhhw  # user specified value
+    quantile-min:
+      # Minimum quantile to assess
+      0.5  # user specified value
+    quantile-max:
+      # Maximum quantile to assess
+      0.99  # user specified value
+    quantile-step:
+      # Quantile step
+      0.01  # user specified value
+    target-years:
+      # Comma-delimited list of years to project AFs for (set to none for no output).
+      2050,2100  # user specified value
+    esl-data:
+      # Type of data used for the ESL analysis.
+      gesla3  # user specified value
+  image: "ghcr.io/fact-sealevel/extremesealevel2-afs:0.1.0"
+  outputs:
+    output-fname:
+      value: "extremesealevel2-afs/project_ESL_output.nc"
+      output_type: local
+    esl-fit-statistics-file:
+      value: "extremesealevel2-afs/esl_fit_statistics_ds.nc"
+      output_type: local
+    output-dir:
+      value: extremesealevel2-afs
+
+
+##--------------------------------------------------------##
+##--------------------------------------------------------##
+##----- Module schemas -----##
+module_registry_version: #Version of module registry used to generate this experiment configuration file.
+        local@6e0cd55
+
+module_schemas:
+  fair2-climate:
+    module_name: fair2-climate
+    container_image: "ghcr.io/fact-sealevel/fair2-climate:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Pipeline ID'}
+        - {'name': 'nsamps', 'type': 'int', 'source': 'metadata.nsamps', 'help': 'Number of samples'}
+        - {'name': 'scenario', 'type': 'str', 'source': 'metadata.scenario', 'help': 'Emissions scenario name', 'transform': 'scenario_name'}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'Projection year start'}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Projection year end'}
+      options:
+        - {'name': 'reference-year', 'type': 'int', 'source': 'module_inputs.options.reference_year', 'help': 'Reference year for RCMIP data', 'optional': True, 'default_value': 1750}
+        - {'name': 'cyear-start', 'type': 'int', 'source': 'module_inputs.options.cyear_start', 'help': 'Start year of temporal range for centering', 'optional': True, 'default_value': 1850}
+        - {'name': 'cyear-end', 'type': 'int', 'source': 'module_inputs.options.cyear_end', 'help': 'End year of temporal range for centering', 'optional': True, 'default_value': 1900}
+        - {'name': 'smooth-win', 'type': 'int', 'source': 'module_inputs.options.smooth_win', 'help': 'Number of years to use as a smoothing window', 'optional': True, 'default_value': 19}
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Seed for the random number generator.', 'optional': False, 'default_value': 1234}
+      inputs:
+        - {'name': 'rcmip-concentration-file', 'type': 'file', 'source': 'module_inputs.inputs.rcmip_concentration_fname', 'help': 'Path to RCMIP concentrations file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'rcmip/rcmip-concentrations-annual-means-v5-1-0.csv'}
+        - {'name': 'rcmip-emissions-file', 'type': 'file', 'source': 'module_inputs.inputs.rcmip_emissions_fname', 'help': 'Path to RCMIP emissions file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'rcmip/rcmip-emissions-annual-means-v5-1-0.csv'}
+        - {'name': 'rcmip-forcing-file', 'type': 'file', 'source': 'module_inputs.inputs.rcmip_forcing_fname', 'help': 'Path to RCMIP radiative forcing file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'rcmip/rcmip-radiative-forcing-annual-means-v5-1-0.csv'}
+        - {'name': 'calibration-file', 'type': 'file', 'source': 'module_inputs.inputs.calibration_fname', 'help': 'Path to calibrated constrained parameters file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'parameters/calibrated_constrained_parameters.csv'}
+        - {'name': 'species-config-file', 'type': 'file', 'source': 'module_inputs.inputs.species_config_fname', 'help': 'Path to species configuration properties file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'parameters/species_configs_properties_calibration1.2.0.csv'}
+        - {'name': 'volcanic-erf', 'type': 'file', 'source': 'module_inputs.inputs.volcanic_erf_fname', 'help': 'Path to volcanic ERF timebounds file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'parameters/volcanic_ERF_1750-2101_timebounds.csv'}
+        - {'name': 'solar-erf', 'type': 'file', 'source': 'module_inputs.inputs.solar_erf_fname', 'help': 'Path to solar ERF timebounds file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'parameters/solar_erf_timebounds.csv'}
+      outputs:
+        files:
+          - {'name': 'output-climate-file', 'type': 'file', 'source': 'module_inputs.outputs.output_climate_file', 'help': 'Output climate file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'climate.nc', 'output_type': 'global'}
+          - {'name': 'output-gsat-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gsat_file', 'help': 'Output GSAT file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'gsat.nc', 'output_type': 'global'}
+          - {'name': 'output-oceantemp-file', 'type': 'file', 'source': 'module_inputs.outputs.output_oceantemp_file', 'help': 'Output ocean temperature file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'ocean_temp.nc', 'output_type': 'global'}
+          - {'name': 'output-ohc-file', 'type': 'file', 'source': 'module_inputs.outputs.output_ohc_file', 'help': 'Output ocean heat content file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'ohc.nc', 'output_type': 'global'}
+    volumes:
+      module_specific_in:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/module_specific_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/out"
+    command: main
+    uses_climate_file: False
+    per_workflow: False
+    output_types:
+      - global
+      - local
+  cvae2-gis:
+    module_name: cvae2-gis
+    container_image: "ghcr.io/john-connor-117/cvae2-landice:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Unique identifier for this instance of the module', 'optional': True}
+        - {'name': 'scenario', 'type': 'str', 'source': 'metadata.scenario', 'help': "SSP scenario; a group in fair2-climate's climate.nc", 'optional': False, 'transform': 'scenario_name'}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Base year to which projections are referenced (>= 2015)', 'optional': True}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'First projection year (>= 2015)', 'optional': True}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Last projection year (<= 2100)', 'optional': True}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Step between projection years', 'optional': True}
+        - {'name': 'location-file', 'type': 'str', 'source': 'metadata.location-file', 'help': 'File containing name, id, lat, and lon of points for localization', 'optional': True, 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'transform': 'filename'}
+      options:
+        - {'name': 'variant', 'type': 'str', 'source': 'module_inputs.options.variant', 'help': "Empty = the authors' defaults: AIS and GIS 3layer_cal (T1+T2+T3), GLA t1only_cal (GSAT only)", 'optional': True, 'default_value': '', 'allowed_values': ['', '3layer_cal', 't1only_cal']}
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Random seed; use the same value for cvae2-ais, cvae2-gis and cvae2-glaciers', 'optional': False, 'default_value': 1234}
+        - {'name': 'chunksize', 'type': 'int', 'source': 'module_inputs.options.chunksize', 'help': 'Accepted for FACTS compatibility; unused', 'optional': True, 'default_value': 50}
+      inputs:
+        - {'name': 'model-dir', 'type': 'dir', 'source': 'module_inputs.inputs.model_dir', 'help': 'Directory of converted models: <ICE>/cvae3_<region>_2100_<variant>.{safetensors,json}', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'default_value': 'models'}
+        - {'name': 'climate-data-file', 'type': 'file', 'source': 'module_inputs.inputs.climate_data_file', 'help': 'fair2-climate climate.nc (surface temperature and two deep-ocean layers)', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'external_volume': True, 'climate_step_output': 'output-climate-file'}
+      outputs:
+        files:
+          - {'name': 'output-gslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_file', 'help': 'Greenland (whole ice sheet)', 'optional': False, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-gslr-gis.nc', 'output_type': 'global', 'pass_to_total': True}
+          - {'name': 'output-lslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_lslr_file', 'help': 'Greenland, local', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-lslr-gis.nc', 'output_type': 'local', 'pass_to_total': True}
+        other:
+          - {'name': 'output-basin-dir', 'type': 'str', 'source': 'module_inputs.outputs.output_basin_dir', 'help': 'Directory for the 6 Greenland basin files (parts of GIS; never totalled)', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output'}}
+      fingerprint_params:
+        - {'name': 'fprint-gis-file', 'type': 'str', 'source': 'module_inputs.fingerprint_params.fprint_gis_file', 'help': 'Greenland fingerprint', 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'filename': 'FPRINT/fprint_gis.nc'}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "Module-specific input directory (converted CVAE models)"
+        container_path: "/mnt/module_specific_in"
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        help: "Shared input directory (fingerprints, location file)"
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "Output directory"
+        container_path: "/mnt/out"
+    command: gis
+    uses_climate_file: True
+    per_workflow: False
+    output_types:
+      - global
+      - local
+    input_dir_name: cvae2
+  cvae2-ais:
+    module_name: cvae2-ais
+    container_image: "ghcr.io/john-connor-117/cvae2-landice:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Unique identifier for this instance of the module', 'optional': True}
+        - {'name': 'scenario', 'type': 'str', 'source': 'metadata.scenario', 'help': "SSP scenario; a group in fair2-climate's climate.nc", 'optional': False, 'transform': 'scenario_name'}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Base year to which projections are referenced (>= 2015)', 'optional': True}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'First projection year (>= 2015)', 'optional': True}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Last projection year (<= 2100)', 'optional': True}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Step between projection years', 'optional': True}
+        - {'name': 'location-file', 'type': 'str', 'source': 'metadata.location-file', 'help': 'File containing name, id, lat, and lon of points for localization', 'optional': True, 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'transform': 'filename'}
+      options:
+        - {'name': 'variant', 'type': 'str', 'source': 'module_inputs.options.variant', 'help': "Empty = the authors' defaults: AIS and GIS 3layer_cal (T1+T2+T3), GLA t1only_cal (GSAT only)", 'optional': True, 'default_value': '', 'allowed_values': ['', '3layer_cal', 't1only_cal']}
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Random seed; use the same value for cvae2-ais, cvae2-gis and cvae2-glaciers', 'optional': False, 'default_value': 1234}
+        - {'name': 'chunksize', 'type': 'int', 'source': 'module_inputs.options.chunksize', 'help': 'Accepted for FACTS compatibility; unused', 'optional': True, 'default_value': 50}
+      inputs:
+        - {'name': 'model-dir', 'type': 'dir', 'source': 'module_inputs.inputs.model_dir', 'help': 'Directory of converted models: <ICE>/cvae3_<region>_2100_<variant>.{safetensors,json}', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'default_value': 'models'}
+        - {'name': 'climate-data-file', 'type': 'file', 'source': 'module_inputs.inputs.climate_data_file', 'help': 'fair2-climate climate.nc (surface temperature and two deep-ocean layers)', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'external_volume': True, 'climate_step_output': 'output-climate-file'}
+      outputs:
+        files:
+          - {'name': 'output-gslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_file', 'help': 'AIS total (WAIS+EAIS+PEN)', 'optional': False, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-gslr-ais.nc', 'output_type': 'global', 'pass_to_total': True}
+          - {'name': 'output-lslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_lslr_file', 'help': 'AIS total, local', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-lslr-ais.nc', 'output_type': 'local', 'pass_to_total': True}
+          - {'name': 'output-gslr-wais-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_wais_file', 'help': 'WAIS (part of AIS)', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-gslr-wais.nc', 'output_type': 'global', 'pass_to_total': False}
+          - {'name': 'output-gslr-eais-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_eais_file', 'help': 'EAIS (part of AIS)', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-gslr-eais.nc', 'output_type': 'global', 'pass_to_total': False}
+          - {'name': 'output-gslr-pen-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_pen_file', 'help': 'Peninsula (part of AIS)', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-gslr-pen.nc', 'output_type': 'global', 'pass_to_total': False}
+      fingerprint_params:
+        - {'name': 'fprint-wais-file', 'type': 'str', 'source': 'module_inputs.fingerprint_params.fprint_wais_file', 'help': 'WAIS fingerprint (also used for the Peninsula)', 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'filename': 'FPRINT/fprint_wais.nc'}
+        - {'name': 'fprint-eais-file', 'type': 'str', 'source': 'module_inputs.fingerprint_params.fprint_eais_file', 'help': 'EAIS fingerprint', 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'filename': 'FPRINT/fprint_eais.nc'}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "Module-specific input directory (converted CVAE models)"
+        container_path: "/mnt/module_specific_in"
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        help: "Shared input directory (fingerprints, location file)"
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "Output directory"
+        container_path: "/mnt/out"
+    command: ais
+    uses_climate_file: True
+    per_workflow: False
+    output_types:
+      - global
+      - local
+    input_dir_name: cvae2
+  cvae2-glaciers:
+    module_name: cvae2-glaciers
+    container_image: "ghcr.io/john-connor-117/cvae2-landice:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Unique identifier for this instance of the module', 'optional': True}
+        - {'name': 'scenario', 'type': 'str', 'source': 'metadata.scenario', 'help': "SSP scenario; a group in fair2-climate's climate.nc", 'optional': False, 'transform': 'scenario_name'}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Base year to which projections are referenced (>= 2015)', 'optional': True}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'First projection year (>= 2015)', 'optional': True}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Last projection year (<= 2100)', 'optional': True}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Step between projection years', 'optional': True}
+        - {'name': 'location-file', 'type': 'str', 'source': 'metadata.location-file', 'help': 'File containing name, id, lat, and lon of points for localization', 'optional': True, 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'transform': 'filename'}
+      options:
+        - {'name': 'variant', 'type': 'str', 'source': 'module_inputs.options.variant', 'help': "Empty = the authors' defaults: AIS and GIS 3layer_cal (T1+T2+T3), GLA t1only_cal (GSAT only)", 'optional': True, 'default_value': '', 'allowed_values': ['', '3layer_cal', 't1only_cal']}
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Random seed; use the same value for cvae2-ais, cvae2-gis and cvae2-glaciers', 'optional': False, 'default_value': 1234}
+        - {'name': 'chunksize', 'type': 'int', 'source': 'module_inputs.options.chunksize', 'help': 'Accepted for FACTS compatibility; unused', 'optional': True, 'default_value': 50}
+      inputs:
+        - {'name': 'model-dir', 'type': 'dir', 'source': 'module_inputs.inputs.model_dir', 'help': 'Directory of converted models: <ICE>/cvae3_<region>_2100_<variant>.{safetensors,json}', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'default_value': 'models'}
+        - {'name': 'climate-data-file', 'type': 'file', 'source': 'module_inputs.inputs.climate_data_file', 'help': 'fair2-climate climate.nc (surface temperature and two deep-ocean layers)', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'external_volume': True, 'climate_step_output': 'output-climate-file'}
+      outputs:
+        files:
+          - {'name': 'output-gslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_file', 'help': 'Glaciers (19 RGI regions)', 'optional': False, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-gslr-glaciers.nc', 'output_type': 'global', 'pass_to_total': True}
+          - {'name': 'output-lslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_lslr_file', 'help': 'Glaciers, local', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'output-lslr-glaciers.nc', 'output_type': 'local', 'pass_to_total': True}
+        other:
+          - {'name': 'output-glacier-dir', 'type': 'str', 'source': 'module_inputs.outputs.output_glacier_dir', 'help': 'Directory for the 19 per-region files (parts of GLA; never totalled)', 'optional': True, 'mount': {'container_path': '/mnt/out', 'volume': 'output'}}
+      fingerprint_params:
+        - {'name': 'fprint-glacier-dir', 'type': 'str', 'source': 'module_inputs.fingerprint_params.fprint_glacier_dir', 'help': 'Directory of glacier fingerprints', 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'default_value': 'FPRINT'}
+        - {'name': 'fprint-map-file', 'type': 'str', 'source': 'module_inputs.fingerprint_params.fprint_map_file', 'help': 'RGI region to fingerprint map', 'mount': {'container_path': '/mnt/shared_in', 'volume': 'shared_input'}, 'filename': 'fingerprint_region_map.csv'}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "Module-specific input directory (converted CVAE models)"
+        container_path: "/mnt/module_specific_in"
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        help: "Shared input directory (fingerprints, location file)"
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "Output directory"
+        container_path: "/mnt/out"
+    command: glaciers
+    uses_climate_file: True
+    per_workflow: False
+    output_types:
+      - global
+      - local
+    input_dir_name: cvae2
+  lin26-ais:
+    module_name: lin26-ais
+    container_image: "ghcr.io/perhapscalive/lin26-ais:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'scenario', 'type': 'str', 'source': 'metadata.scenario', 'help': 'SSP emissions scenario.', 'transform': 'scenario_name'}
+        - {'name': 'nsamps', 'type': 'int', 'source': 'metadata.nsamps', 'help': 'Must equal the number of FAIR climate samples.', 'optional': True}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Reference year, within 2015-2100.'}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'First output year, within 2015-2100.'}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Last output year, within 2015-2100; years after 2100 are not yet supported.'}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Uniform output year spacing.'}
+      options:
+        - {'name': 'scheme', 'type': 'str', 'source': 'module_inputs.options.scheme', 'help': 'Ice-sheet configuration ensemble; high_end needs an SSP585 reference file.', 'default_value': 'posterior', 'allowed_values': ['prior', 'posterior', 'high_end']}
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Seed for configuration sampling and emulator-error realization.', 'default_value': 42}
+      inputs:
+        - {'name': 'climate-data-file', 'type': 'file', 'source': 'module_inputs.inputs.climate_data_file', 'help': 'FAIR global surface temperature output, gsat.nc.', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'external_volume': True, 'climate_step_output': 'output-gsat-file'}
+        - {'name': 'high-end-reference-file', 'type': 'file', 'source': 'module_inputs.inputs.high_end_reference_file', 'help': 'Required only for high_end: FAIR SSP585 gsat.nc from a documented reference run.', 'optional': True, 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': None}
+        - {'name': 'mean-model-file', 'type': 'file', 'source': 'module_inputs.inputs.mean_model_file', 'help': 'AISGBM mean emulator.', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'models/mean_model.json'}
+        - {'name': 'lower-model-file', 'type': 'file', 'source': 'module_inputs.inputs.lower_model_file', 'help': 'AISGBM lower emulator.', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'models/lower_model.json'}
+        - {'name': 'upper-model-file', 'type': 'file', 'source': 'module_inputs.inputs.upper_model_file', 'help': 'AISGBM upper emulator.', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'models/upper_model.json'}
+        - {'name': 'posterior-samples-file', 'type': 'file', 'source': 'module_inputs.inputs.posterior_samples_file', 'help': 'Calibration candidate configurations, also used for the prior.', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'posterior/posterior_samples.csv'}
+        - {'name': 'posterior-weights-file', 'type': 'file', 'source': 'module_inputs.inputs.posterior_weights_file', 'help': 'Posterior probability of each candidate configuration.', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'posterior/posterior_weights.npy'}
+      outputs:
+        files:
+          - {'name': 'output-ais-gslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_ais_gslr_file', 'help': 'Realized AIS contribution for FACTS global totaling.', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'ais-gslr.nc', 'output_type': 'global', 'pass_to_total': True}
+          - {'name': 'output-diagnostics-file', 'type': 'file', 'source': 'module_inputs.outputs.output_diagnostics_file', 'help': 'Source sample IDs, sampled configuration indices, and sampled ice-sheet configuration parameters.', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'ais-diagnostics.nc', 'output_type': 'global', 'pass_to_total': False}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        container_path: "/mnt/module_specific_in"
+        help: "Emulator models, posterior data, and optional SSP585 reference GSAT."
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        container_path: "/mnt/shared_in"
+        help: "Input data shared across modules."
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        container_path: "/mnt/out"
+        help: "Directory for AIS projection and diagnostic files."
+    command: main
+    uses_climate_file: True
+    per_workflow: False
+    output_types:
+      - global
+    skip_fingerprint_params: True
+  ismip7-gris-multilevel:
+    module_name: ismip7-gris-multilevel
+    container_image: "ghcr.io/dhruvakathuria/ismip7-gris-multilevel:0.2.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Unique identifier for the pipeline running this module (recorded in the output history)', 'optional': True}
+        - {'name': 'scenario', 'type': 'str', 'source': 'metadata.scenario', 'help': 'Emissions scenario; selects the scenario group in the pooled climate file', 'transform': 'scenario_name'}
+        - {'name': 'nsamps', 'type': 'int', 'source': 'metadata.nsamps', 'help': 'Number of samples to generate'}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Year from which projections are zeroed'}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'Projection start year'}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Projection end year'}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Projection year step'}
+      options:
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Seed for the random number generator (emulated-run assignment and posterior draws).', 'optional': False, 'default_value': 1234}
+        - {'name': 'refyear-start', 'type': 'int', 'source': 'module_inputs.options.refyear_start', 'help': 'Start year of the period each GSAT sample is re-centred on (emulator is trained on GSAT relative to 1850-1900).', 'optional': True, 'default_value': 1850}
+        - {'name': 'refyear-end', 'type': 'int', 'source': 'module_inputs.options.refyear_end', 'help': 'End year of the period each GSAT sample is re-centred on.', 'optional': True, 'default_value': 1900}
+        - {'name': 'calibration', 'type': 'str', 'source': 'module_inputs.options.calibration', 'help': "Emulator version: 'uncalibrated' or 'calibrated' (calibrated not available yet).", 'optional': True, 'default_value': 'uncalibrated'}
+      inputs:
+        - {'name': 'climate-data-file', 'type': 'file', 'source': 'module_inputs.inputs.climate_data_file', 'help': 'Climate projections from the climate step (surface_temperature in climate.nc or gsat.nc)', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'external_volume': True, 'climate_step_output': 'output-climate-file'}
+      outputs:
+        files:
+          - {'name': 'output-gslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_file', 'help': 'Global mean sea-level contribution from the Greenland ice sheet (budget_term icesheets, source_region gis)', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'gslr.nc', 'output_type': 'global', 'pass_to_total': True}
+    volumes:
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        container_path: "/mnt/out"
+        help: "Output directory; also holds the climate-step output this module reads."
+    command: main
+    uses_climate_file: True
+    per_workflow: False
+    output_types:
+      - global
+  ebm3-sterodynamics:
+    module_name: ebm3-sterodynamics
+    container_image: "ghcr.io/fact-sealevel/ebm3-sterodynamics:0.1.2"
+    arguments:
+      top_level:
+        - {'name': 'scenario', 'type': 'str', 'source': 'metadata.scenario', 'help': "SSP scenario (ie. 'ssp585')", 'optional': False}
+        - {'name': 'nsamps', 'type': 'int', 'source': 'metadata.nsamps', 'help': 'Number of samples to generate', 'optional': False}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'Start year for the projection period', 'optional': False}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'End year for the projection period', 'optional': False}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Year step for the projection period', 'optional': False}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Year to which projections are referenced', 'optional': False}
+        - {'name': 'location-file', 'type': 'str', 'source': 'metadata.location-file', 'help': 'File containing name, id, lat, and lon of points for localization', 'optional': True, 'mount': {'container_path': '/mnt/shared_in', 'volume': 'input'}, 'transform': 'filename'}
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Pipeline ID', 'optional': True}
+      options:
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Seed value for random number generator', 'optional': False, 'default_value': 1234}
+      inputs:
+        - {'name': 'climate-data-file', 'type': 'file', 'source': 'module_inputs.inputs.climate_data_file', 'help': 'NetCDF4/HDF5 file containing surface air temperature data', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'external_volume': True, 'climate_step_output': 'output-climate-file'}
+        - {'name': 'rfmip', 'type': 'file', 'source': 'module_inputs.inputs.rfmip', 'help': 'rfmip CSV file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'ebm3_project_data/rfmip-radiative-forcing-annual-means-v4-0-0.csv'}
+        - {'name': 'oceandynamics-params-file', 'type': 'file', 'source': 'module_inputs.inputs.oceandynamics_params_file', 'help': 'CMIP6 params csv', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'ebm3_project_data/4xCO2_cummins_ebm3_cmip6.csv'}
+        - {'name': 'zosdir', 'type': 'dir', 'source': 'module_inputs.inputs.zosdir', 'help': 'Path to CMIP6 ZOS directory', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'default_value': 'cmip6/zos/'}
+        - {'name': 'thermal-expansion-params-file', 'type': 'file', 'source': 'module_inputs.inputs.thermal_expansion_params_file', 'help': 'Full path to the calibrated constrains params file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'ebm3_project_data/calibrated_constrained_parameters.csv'}
+        - {'name': 'coef-file', 'type': 'file', 'source': 'module_inputs.inputs.coef_file', 'help': 'Full path to expansion coefficient file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'filename': 'ebm3_project_data/scmpy3LM_RCMIP_CMIP6calpm_n18_expcoefs.nc'}
+      outputs:
+        files:
+          - {'name': 'output-gslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_gslr_file', 'help': 'Path to output global sea-level rise file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'gslr.nc', 'output_type': 'global', 'pass_to_total': True}
+          - {'name': 'output-lslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_lslr_file', 'help': 'Path to output local sea-level rise file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'lslr.nc', 'output_type': 'local', 'pass_to_total': True}
+          - {'name': 'output-lslr-quantile-file', 'type': 'file', 'source': 'module_inputs.outputs.output_lslr_quantile_file', 'help': 'Path to output local sea-level rise quantiles file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'lslr_quantiles.nc', 'output_type': 'local', 'pass_to_total': False}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "Module-specific input directory"
+        container_path: "/mnt/module_specific_in"
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        help: "TODO ADD HELP TEXT"
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "TODO ADD HELP TEXT"
+        container_path: "/mnt/out"
+    command: main
+    uses_climate_file: True
+    per_workflow: False
+    output_types:
+      - global
+      - local
+  caron18-gia:
+    module_name: caron18-gia
+    container_image: "ghcr.io/fact-sealevel/caron18-gia:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Pipeline ID'}
+        - {'name': 'nsamps', 'type': 'int', 'source': 'metadata.nsamps', 'help': 'Number of samples'}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Base year'}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'Projection year start'}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Projection year end'}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Projection year step'}
+        - {'name': 'location-file', 'type': 'str', 'source': 'metadata.location-file', 'help': 'File containing name, id, lat, and lon of points for localization', 'optional': True, 'mount': {'container_path': '/mnt/shared_in', 'volume': 'input'}, 'transform': 'filename'}
+      options:
+        - {'name': 'chunksize', 'type': 'int', 'source': 'module_inputs.options.chunksize', 'help': 'Number of locations to process in each chunk', 'optional': True, 'default_value': 1000}
+        - {'name': 'rng-seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Seed for the random number generator.', 'optional': False, 'default_value': 1234}
+      inputs:
+        - {'name': 'gia-stats-input-file', 'type': 'file', 'source': 'module_inputs.inputs.gia_stats_input_fname', 'help': 'Path to GIA statistics netCDF file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'GIA_stats.nc'}
+      outputs:
+        files:
+          - {'name': 'output-lslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_lslr_file', 'help': 'Output local sea-level rise projections file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'lslr.nc', 'output_type': 'local', 'pass_to_total': True}
+          - {'name': 'output-quantiles-file', 'type': 'file', 'source': 'module_inputs.outputs.output_quantiles_file', 'help': 'Output quantiles file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'quantiles.nc', 'output_type': 'local', 'pass_to_total': False}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/module_specific_in"
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/out"
+    command: main
+    uses_climate_file: False
+    per_workflow: False
+    output_types:
+      - global
+      - local
+  oelsmann24-verticallandmotion:
+    module_name: oelsmann24-verticallandmotion
+    container_image: "ghcr.io/fact-sealevel/oelsmann24-verticallandmotion:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'help': 'Pipeline ID'}
+        - {'name': 'nsamps', 'type': 'int', 'source': 'metadata.nsamps', 'help': 'Number of samples'}
+        - {'name': 'baseyear', 'type': 'int', 'source': 'metadata.baseyear', 'help': 'Base year'}
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start', 'help': 'Projection year start'}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end', 'help': 'Projection year end'}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step', 'help': 'Projection year step'}
+        - {'name': 'location-file', 'type': 'str', 'source': 'metadata.location-file', 'help': 'File containing name, id, lat, and lon of points for localization', 'optional': True, 'mount': {'container_path': '/mnt/shared_in', 'volume': 'input'}, 'transform': 'filename'}
+      options:
+        - {'name': 'chunk-size', 'type': 'int', 'source': 'module_inputs.options.chunk_size', 'help': 'Number of locations to process at a time', 'optional': True, 'default_value': 50}
+        - {'name': 'seed', 'type': 'int', 'source': 'module_inputs.options.seed', 'help': 'Seed for the random number generator.', 'optional': False, 'default_value': 1234}
+      inputs:
+        - {'name': 'input-vlm-reconstruction-file', 'type': 'file', 'source': 'module_inputs.inputs.vlm_reconstruction_fname', 'help': 'Path to VLM reconstruction data file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'VLM_reconstruction.nc'}
+        - {'name': 'input-gps-vlm-file', 'type': 'file', 'source': 'module_inputs.inputs.gps_vlm_fname', 'help': 'Path to GPS VLM data file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'NGL14_CMR_corrected.nc'}
+        - {'name': 'input-gia-vlm-file', 'type': 'file', 'source': 'module_inputs.inputs.gia_vlm_fname', 'help': 'Path to GIA VLM statistics file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'GIA_stats.nc'}
+        - {'name': 'input-dist2coast-file', 'type': 'file', 'source': 'module_inputs.inputs.dist2coast_fname', 'help': 'Path to distance-to-coast GRD file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'dist2coast_1deg_v2.grd'}
+        - {'name': 'input-example-file', 'type': 'file', 'source': 'module_inputs.inputs.example_fname', 'help': 'Path to example data file providing spatial structure', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_input'}, 'filename': 'ssp585.2150.fair2.emuGLA.emulandice2.glaciers_quantiles.nc'}
+      outputs:
+        files:
+          - {'name': 'output-lslr-file', 'type': 'file', 'source': 'module_inputs.outputs.output_lslr_file', 'help': 'Output local sea-level rise projections file', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'lslr.nc', 'output_type': 'local', 'pass_to_total': True}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/module_specific_in"
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "TO DO ADD HELP TEXT"
+        container_path: "/mnt/out"
+    command: main
+    uses_climate_file: False
+    per_workflow: False
+    output_types:
+      - global
+      - local
+  facts-total:
+    module_name: facts-total
+    container_image: "ghcr.io/fact-sealevel/facts-total:0.3.0-rc.1"
+    arguments:
+      top_level:
+        - {'name': 'pyear-start', 'type': 'int', 'source': 'metadata.pyear_start'}
+        - {'name': 'pyear-end', 'type': 'int', 'source': 'metadata.pyear_end'}
+        - {'name': 'pyear-step', 'type': 'int', 'source': 'metadata.pyear_step'}
+      options:
+        - {'name': 'name', 'type': 'str', 'source': 'module_inputs.options.name', 'optional': True}
+      inputs:
+        - {'name': 'item', 'type': 'file', 'source': 'module_inputs.inputs.item', 'mount': {'container_path': '/mnt/total_in', 'volume': 'input'}, 'multiple': True}
+      outputs:
+        files:
+          - {'name': 'output-path', 'type': 'file', 'source': 'module_inputs.outputs.output_path', 'mount': {'container_path': '/mnt/total_out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'total.nc', 'output_type': 'total'}
+      fingerprint_params:
+        - {'name': 'fingerprint-dir', 'type': 'str', 'source': 'module_inputs.fingerprint_params.fingerprint_dir', 'help': 'TO DO ADD HELP TEXT', 'mount': {'container_path': '/mnt/shared_in', 'volume': 'input'}}
+    volumes:
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        container_path: "/mnt/total_out"
+    command: 
+    uses_climate_file: False
+    per_workflow: True
+    output_types:
+      - global
+      - local
+    skip_fingerprint_params: True
+  extremesealevel2-afs:
+    module_name: extremesealevel2-afs
+    container_image: "ghcr.io/fact-sealevel/extremesealevel2-afs:0.1.0"
+    arguments:
+      top_level:
+        - {'name': 'pipeline-id', 'type': 'str', 'source': 'metadata.pipeline-id', 'optional': True}
+        - {'name': 'nsamps', 'type': 'int', 'source': 'metadata.nsamps', 'optional': True}
+      options:
+        - {'name': 'min-years', 'type': 'int', 'source': 'module_inputs.options.min_years', 'help': 'Minimum number of years available.'}
+        - {'name': 'resample-freq', 'type': 'str', 'source': 'module_inputs.options.resample_freq', 'help': 'Frequency to resample the raw data to prior to ESL analysis', 'default_value': 'D_max'}
+        - {'name': 'deseasonalize', 'type': 'bool', 'source': 'module_inputs.options.deseasonalize', 'help': 'Boolean to indicate whehter to remove mean seasonal cycle prior to ESL analysis.', 'default_value': True}
+        - {'name': 'detrend', 'type': 'bool', 'source': 'module_inputs.options.detrend', 'help': 'Boolean to indicate whether to remove linear trend prior to ESL analysis.', 'default_value': True}
+        - {'name': 'subtract-amean', 'type': 'bool', 'source': 'module_inputs.options.subtract_amean', 'help': 'Boolean to indicate whetehr to remove annual means prior to ESL analysis', 'default_value': False}
+        - {'name': 'match-lim', 'type': 'float', 'source': 'module_inputs.options.match_lim', 'help': 'Radius around requested locations to find a matching tide gause in GESLA database (km)', 'default_value': 10.0}
+        - {'name': 'gpd-pot-threshold', 'type': 'float', 'source': 'module_inputs.options.gpd_pot_threshold', 'help': 'Precentile for GPD analysis', 'default_value': 99.0}
+        - {'name': 'decluster-window', 'type': 'int', 'source': 'module_inputs.options.decluster_window', 'help': 'Maximum number of days that define a cluster for extreme events.', 'default_value': 3}
+        - {'name': 'decluster-method', 'type': 'str', 'source': 'module_inputs.options.decluster_method', 'help': 'Method to use for declustering peaks', 'default_value': 'rolling_max'}
+        - {'name': 'reffreq-data', 'type': 'str', 'source': 'module_inputs.options.reffreq_data', 'help': 'Which protection level frequencies data to use', 'default_value': 'custom'}
+        - {'name': 'target-AFs', 'type': 'int', 'source': 'module_inputs.options.target_AFs', 'help': 'Comma-delimited list to AFs to project timing for (set to none for no output).', 'default_value': 20}
+        - {'name': 'target-freqs', 'type': 'float', 'source': 'module_inputs.options.target_freqs', 'help': 'Comma-delimited list of frequencies to project timing for (set to none for no output)', 'default_value': 1.0}
+        - {'name': 'below-threshold', 'type': 'str', 'source': 'module_inputs.options.below_threshold', 'help': 'How to model events below the GPD threshold (default= log linear extrapolation to mhhw).', 'default_value': 'mhhw'}
+        - {'name': 'quantile-min', 'type': 'float', 'source': 'module_inputs.options.quantile_min', 'help': 'Minimum quantile to assess', 'default_value': 0.5}
+        - {'name': 'quantile-max', 'type': 'float', 'source': 'module_inputs.options.quantile_max', 'help': 'Maximum quantile to assess', 'default_value': 0.99}
+        - {'name': 'quantile-step', 'type': 'float', 'source': 'module_inputs.options.quantile_step', 'help': 'Quantile step', 'default_value': 0.01}
+        - {'name': 'target-years', 'type': 'str', 'source': 'module_inputs.options.target_years', 'help': 'Comma-delimited list of years to project AFs for (set to none for no output).', 'default_value': '2050,2100'}
+        - {'name': 'esl-data', 'type': 'str', 'source': 'module_inputs.options.esl_data', 'help': 'Type of data used for the ESL analysis.', 'default_value': 'gesla3'}
+      inputs:
+        - {'name': 'total-localsl-file', 'type': 'file', 'source': 'module_inputs.inputs.total_localsl_file', 'help': 'NetCDF file containing local sea level projections at the locations of interest', 'mount': {'container_path': '/mnt/out', 'volume': 'output'}, 'external_volume': True}
+        - {'name': 'reffreq-data-file', 'type': 'file', 'source': 'module_inputs.inputs.reffreq_data_file', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'input'}, 'filename': 'extremesealevel2_AFs_fulldata/refFreqs/flopros_estimates_at_coastrp_locations.nc'}
+        - {'name': 'esl-data-path', 'type': 'dir', 'source': 'module_inputs.inputs.esl_data_path', 'help': 'Directory containing requested ESL data.', 'mount': {'container_path': '/mnt/module_specific_in', 'volume': 'module_specific_in'}, 'default_value': 'extremesealevel2_AFs_fulldata/esl_data/gesla3_data'}
+      outputs:
+        files:
+          - {'name': 'output-fname', 'type': 'file', 'source': 'module_inputs.outputs.output_fname', 'help': 'Path to output ESL AFs file.', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'project_ESL_output.nc', 'output_type': 'local'}
+          - {'name': 'esl-fit-statistics-file', 'type': 'file', 'source': 'module_inputs.outputs.esl_fit_statistics_file', 'help': 'Path to output ESL statistics file.', 'mount': {'container_path': '/mnt/out', 'volume': 'output', 'transform': 'filename'}, 'filename': 'esl_fit_statistics_ds.nc', 'output_type': 'local'}
+        other:
+          - {'name': 'output-dir', 'type': 'str', 'source': 'module_inputs.outputs.output_dir', 'help': 'Directory to save output files.', 'mount': {'container_path': '/mnt/out', 'volume': 'output'}}
+    volumes:
+      module_specific_input:
+        host_path: module_inputs.input_paths.module_specific_input_dir
+        help: "Module-specific input directory"
+        container_path: "/mnt/module_specific_in"
+      shared_input:
+        host_path: module_inputs.input_paths.shared_input_dir
+        help: "Shared input directory"
+        container_path: "/mnt/shared_in"
+      output:
+        host_path: module_inputs.output_paths.output_dir
+        help: "Output directory for ESL AFs file and statistics file"
+        container_path: "/mnt/out"
+    command: main
+    uses_climate_file: False
+    per_workflow: False
+    output_types:
+      - global
+      - local
